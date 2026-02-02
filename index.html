@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Будешь моей валентинкой?</title>
+<style>
+  :root{--bg1:#ff6b9f;--bg2:#ffd7e8;--accent:#ff2e6d;--muted:#6b6b6b}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;-webkit-font-smoothing:antialiased;}
+  body{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 100%);overflow:hidden;}
+  .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .heart{position:absolute;width:14vmin;height:14vmin;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0) 20%), linear-gradient(180deg,#fff 0%, rgba(255,255,255,0.05) 100%);transform:rotate(45deg);border-radius:18%;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.08));opacity:0.12;will-change:transform,opacity;animation:floatUp linear infinite}
+  @keyframes floatUp { from{transform:translateY(110vh) scale(.6) rotate(45deg)} to{transform:translateY(-30vh) scale(1) rotate(30deg)} }
+  .card{position:relative;z-index:2;width:min(680px,94vw);background:rgba(255,255,255,0.95);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.12);text-align:center;overflow:visible;-webkit-backdrop-filter: blur(6px);backdrop-filter: blur(6px)}
+  h1{margin:6px 0 12px;font-size:clamp(20px,5vw,28px);color:var(--accent);line-height:1.05}
+  p.lead{margin:0 0 18px;color:var(--muted);font-size:clamp(14px,3.2vw,16px)}
+  .controls{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .btn{border:0;padding:14px 22px;border-radius:999px;font-size:18px;min-width:42%;box-shadow:0 10px 24px rgba(0,0,0,0.12);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease;touch-action:manipulation}
+  .btn:active{transform:translateY(2px)}
+  .btn-yes{background:linear-gradient(90deg,#ff4b84,#ff7aa6);color:white}
+  .btn-no{background:linear-gradient(90deg,#e6e9ee,#cdd3da);color:#333;position:relative}
+  small{display:block;margin-top:14px;color:#8b8b8b;font-size:12px}
+  .overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%, rgba(255,255,255,0.02), rgba(0,0,0,0.45));pointer-events:none;opacity:0;transition:opacity .28s ease}
+  .overlay.show{pointer-events:auto;opacity:1}
+  .modal{background:linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.9));border-radius:20px;padding:22px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.28);transform:translateY(8px);max-width:92vw}
+  .modal h2{margin:0 0 6px;color:var(--accent);font-size:20px}
+  .modal p{margin:0;color:#444}
+  @media (max-width:420px){.btn{font-size:18px;padding:16px 18px;min-width:44%}.heart{width:22vmin;height:22vmin}}
+</style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true"></div>
+  <main class="card" role="main" aria-labelledby="title">
+    <h1 id="title">Будешь моей валентинкой?</h1>
+    <p class="lead">Я собрал для тебя небольшую вселенную сердечек. Можно только одно слово — но оно должно быть тёплым.</p>
+    <div class="controls" role="group" aria-label="Варианты ответа">
+      <button id="yes" class="btn btn-yes" aria-label="Да, конечно">Конечно! ❤️</button>
+      <button id="no" class="btn btn-no" tabindex="-1" aria-hidden="true">НЕТ 😅</button>
+    </div>
+    <small>Один тап — и мир станет чуть ярче.</small>
+  </main>
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Праздник">
+      <h2>Ура — сказала «Да»!</h2>
+      <p>Спасибо, ты сделал(а) этот день сказочным ✨</p>
+    </div>
+  </div>
+<script>
+(function createHearts(){
+  const container=document.querySelector('.hearts');
+  const count=10;
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='heart';
+    el.style.width=`${6+Math.random()*18}vmin`;
+    el.style.height=el.style.width;
+    el.style.left=`${Math.random()*100}%`;
+    el.style.bottom=`${-10-Math.random()*40}vh`;
+    el.style.opacity=(0.06+Math.random()*0.12).toFixed(2);
+    el.style.animationDuration=`${18+Math.random()*18}s`;
+    el.style.animationDelay=`${-Math.random()*20}s`;
+    el.style.transform=`rotate(${Math.random()*60+20}deg)`;
+    container.appendChild(el);
+  }
+})();
+const yes=document.getElementById('yes'), no=document.getElementById('no'), overlay=document.getElementById('overlay'), title=document.getElementById('title');
+function burstConfetti(count=60){
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div');
+    d.style.position='fixed';
+    d.style.width=`${6+Math.random()*10}px`;
+    d.style.height=`${6+Math.random()*10}px`;
+    const colors=['#ff6b9f','#ffd166','#7ee6b4','#7fb3ff','#ff8da1'];
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.left=`${20+Math.random()*60}%`;
+    d.style.top=`${20+Math.random()*60}%`;
+    d.style.borderRadius=`${Math.random()*50}%`;
+    d.style.zIndex=20; d.style.opacity=1;
+    d.style.transform=`translateY(0) rotate(${Math.random()*360}deg)`;
+    d.style.transition=`transform ${1.6+Math.random()*0.8}s cubic-bezier(.2,.8,.2,1), opacity 1.6s linear`;
+    document.body.appendChild(d);
+    const dx=(Math.random()-0.5)*(80+Math.random()*160);
+    const dy=-(120+Math.random()*260);
+    setTimeout(()=>{d.style.transform=`translate(${dx}px, ${dy}px) rotate(${Math.random()*720}deg)`; d.style.opacity=0},50);
+    setTimeout(()=>d.remove(),2200);
+  }
+}
+function vibrate(pattern){ if(navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
+yes.addEventListener('click', async function(){
+  yes.disabled=true;
+  title.textContent='Сказала «ДА»! 🎉';
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  burstConfetti(90);
+  vibrate([40,60,40,80]);
+  try{ if(document.documentElement.requestFullscreen){ await document.documentElement.requestFullscreen().catch(()=>{}); } }catch(e){}
+  yes.style.transform='scale(0.98)';
+  setTimeout(()=>yes.style.transform='',700);
+});
+(function setupNo(){
+  no.setAttribute('aria-hidden','true'); no.setAttribute('tabindex','-1'); no.style.touchAction='none';
+  let lastMove=0; const cooldown=60;
+  function randomPosWithinCard(){ const card=document.querySelector('.card'); const rc=card.getBoundingClientRect(); const nbw=no.offsetWidth; const nbh=no.offsetHeight; const pad=8; const maxX=Math.max(pad,rc.width-nbw-pad); const maxY=Math.max(pad,rc.height-nbh-pad); const x=pad+Math.random()*maxX; const y=pad+Math.random()*maxY; return {x,y,left:rc.left+x,top:rc.top+y}; }
+  function moveNo(force=false){ const now=Date.now(); if(!force && now-lastMove<cooldown) return; lastMove=now; const pos=randomPosWithinCard(); no.style.transition='transform .14s cubic-bezier(.2,.9,.3,1)'; const cardRect=document.querySelector('.card').getBoundingClientRect(); const relX=pos.x; const relY=pos.y; no.style.transform = `translate(${relX-(no.offsetLeft-cardRect.left)}px, ${relY-(no.offsetTop-cardRect.top)}px)`; setTimeout(()=>{ no.style.transform += ' translateY(-4px)'; },120); if(Math.random()<0.12){ setTimeout(()=>{ no.style.transition='none'; no.style.transform='translate(0,0)'; moveNo(true); },260); } }
+  function handlePointer(e){ const pX = e.touches ? e.touches[0].clientX : e.clientX; const pY = e.touches ? e.touches[0].clientY : e.clientY; const rect = no.getBoundingClientRect(); const pad = Math.max(56, rect.width * 0.9); const centerX = rect.left + rect.width/2; const centerY = rect.top + rect.height/2; const dist = Math.hypot(centerX - pX, centerY - pY); if(dist < pad) moveNo(); }
+  no.addEventListener('click', function(e){ e.preventDefault(); moveNo(true); });
+  window.addEventListener('pointermove', handlePointer, {passive:true});
+  window.addEventListener('touchmove', handlePointer, {passive:true});
+  no.addEventListener('touchstart', function(e){ e.preventDefault(); moveNo(true); }, {passive:false});
+  no.addEventListener('pointerdown', function(e){ e.preventDefault(); moveNo(true); });
+  no.addEventListener('focus', function(){ no.blur(); moveNo(true); });
+  window.addEventListener('resize', function(){ no.style.transition='none'; no.style.transform='translate(0,0)'; setTimeout(()=>{ no.style.transition=''; moveNo(true); },110); });
+  setTimeout(()=>{ const cardRect=document.querySelector('.card').getBoundingClientRect(); no.style.position='absolute'; no.style.right='10px'; no.style.top=cardRect.height*0.52+'px'; no.style.transform='translate(0,0)'; setTimeout(()=>moveNo(true),450); setTimeout(()=>moveNo(true),1100); },40);
+})();
+(function tiltCard(){
+  const card=document.querySelector('.card');
+  window.addEventListener('deviceorientation', (ev)=>{ if(ev.gamma==null) return; const rx=Math.max(Math.min(ev.gamma,30),-30); const ry=Math.max(Math.min(ev.beta,30),-30); card.style.transform = `perspective(700px) rotateX(${(-ry/10)}deg) rotateY(${(rx/10)}deg)`; });
+  window.addEventListener('mousemove', (e)=>{ const w=window.innerWidth, h=window.innerHeight; const cx=(e.clientX - w/2)/(w/2); const cy=(e.clientY - h/2)/(h/2); card.style.transform = `perspective(700px) rotateX(${(cy*3)}deg) rotateY(${(cx*3)}deg)`; });
+  window.addEventListener('mouseleave', ()=>{ card.style.transform=''; });
+})();
+</script>
+</body>
+</html>
